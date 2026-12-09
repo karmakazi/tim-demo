@@ -106,16 +106,30 @@ function localMatches() {
   }).filter(r=>r._match&&matchesFilters(r))
     .sort((a,b)=>b._score-a._score||(b.date||'').localeCompare(a.date||''));
 }
+function audioDownload(value) {
+  try {
+    const source=new URL(value);
+    if(source.protocol!=='https:'||!['torahinmotion.org','www.torahinmotion.org'].includes(source.hostname)||!source.pathname.startsWith('/system/files/')) return null;
+    const filename=decodeURIComponent(source.pathname.slice('/system/files/'.length));
+    if(!filename||!filename.toLowerCase().endsWith('.mp3')||/[\\/\x00-\x1f]/.test(filename)) return null;
+    return {href:'/download-audio/'+encodeURIComponent(filename),filename};
+  } catch {return null;}
+}
+function mediaAction([label,href,icon,download],title) {
+  if(download) return `<a class="format-action download-action" href="${escapeHtml(download.href)}" download="${escapeHtml(download.filename)}" aria-label="${escapeHtml('Download audio: '+title+' (MP3)')}"><svg class="download-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Download audio</span><span class="file-type">MP3</span></a>`;
+  return `<a class="format-action" href="${escapeHtml(href)}" target="_blank" rel="noopener" aria-label="${escapeHtml(label+': '+title)}"><span aria-hidden="true">${icon}</span>${label}<span aria-hidden="true">→</span></a>`;
+}
 function resultCard(r) {
   const link = url(r.url);
   const date = r.date ? new Date(r.date.slice(0,10)+'T12:00:00') : null;
   const displayDate = date && !Number.isNaN(+date) ? date.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}) : '';
   const actions = [];
   if (r.content_type === 'Article' && link) actions.push(['Read article',link,'▤']);
-  if (url(r.audio_url)) actions.push(['Listen',url(r.audio_url),'◖']);
+  const download=audioDownload(r.audio_url);
+  if (download) actions.push(['Download audio',download.href,'',download]);
   if (url(r.video_url)) actions.push(['Watch video',url(r.video_url),'▶']);
   if (!actions.length && link) actions.push(['View class',link,'↗']);
-  return `<article class="class-card"><div class="class-card-content"><div class="class-date">${escapeHtml(displayDate)}</div><h3>${link?`<a href="${escapeHtml(link)}" target="_blank" rel="noopener">${highlight(r.title)}</a>`:highlight(r.title)}</h3>${r.description?`<p>${highlight(r.description)}</p>`:''}<div class="card-meta"><span class="speaker">${escapeHtml(r.speakers.join(' · '))}</span>${r.topics.length?`<span class="tags"><strong>Topics/Tags:</strong> ${escapeHtml(r.topics.join(' · '))}</span>`:''}${r.series?`<span class="series">${escapeHtml(r.series)}</span>`:''}</div></div><div class="format-actions">${actions.map(([label,href,icon]) => `<a class="format-action" href="${escapeHtml(href)}" target="_blank" rel="noopener" aria-label="${escapeHtml(label+': '+r.title)}"><span aria-hidden="true">${icon}</span>${label}<span aria-hidden="true">→</span></a>`).join('')}</div></article>`;
+  return `<article class="class-card"><div class="class-card-content"><div class="class-date">${escapeHtml(displayDate)}</div><h3>${link?`<a href="${escapeHtml(link)}" target="_blank" rel="noopener">${highlight(r.title)}</a>`:highlight(r.title)}</h3>${r.description?`<p>${highlight(r.description)}</p>`:''}<div class="card-meta"><span class="speaker">${escapeHtml(r.speakers.join(' · '))}</span>${r.topics.length?`<span class="tags"><strong>Topics/Tags:</strong> ${escapeHtml(r.topics.join(' · '))}</span>`:''}${r.series?`<span class="series">${escapeHtml(r.series)}</span>`:''}</div></div><div class="format-actions">${actions.map(action=>mediaAction(action,r.title)).join('')}</div></article>`;
 }
 function groupResults(matches) {
   const groups = [], series = new Map();

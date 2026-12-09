@@ -196,3 +196,22 @@ test('late search responses cannot repopulate results after clearing',async()=>{
   resolve({hits:h.context.rows,nbHits:6,nbPages:1});await pending;
   assert.equal(h.element('#search-results').hidden,true);assert.equal(h.element('#class-list').innerHTML,'');
 });
+
+test('audio downloads use a same-origin route and safe original filename',()=>{
+  const h=setup();h.context.source='https://torahinmotion.org/system/files/Talk%20%28Part%201%29.mp3';
+  const download=h.run('audioDownload(source)');assert.equal(download.filename,'Talk (Part 1).mp3');
+  assert.equal(download.href,'/download-audio/Talk%20(Part%201).mp3');
+  for(const bad of ['https://evil.example/file.mp3','http://torahinmotion.org/system/files/a.mp3','https://torahinmotion.org/system/files/a%2fb.mp3','https://torahinmotion.org/system/files/a.pdf']){
+    h.context.source=bad;assert.equal(h.run('audioDownload(source)'),null);
+  }
+});
+
+test('audio is a download action while video remains an external link',()=>{
+  const h=setup();h.context.item={title:'Test talk',date:'2026-11-01',speakers:[],topics:[],series:'',content_type:'Class',url:'https://torahinmotion.org/classes/test',audio_url:'https://torahinmotion.org/system/files/Test.mp3',video_url:'https://youtu.be/test'};
+  const html=h.run('resultCard(item)');assert.match(html,/download-action/);assert.match(html,/download="Test.mp3"/);assert.match(html,/Download audio/);assert.doesNotMatch(html,/Listen/);
+  const audio=html.match(/<a class="format-action download-action"[^>]+>/)[0];assert.doesNotMatch(audio,/target=/);
+  assert.match(html,/href="https:\/\/youtu.be\/test" target="_blank"/);
+  const routing=JSON.parse(fs.readFileSync(path.join(__dirname,'../vercel.json'),'utf8'));
+  assert(routing.rewrites.some(r=>r.source==='/download-audio/:filename'&&r.destination==='https://torahinmotion.org/system/files/:filename'));
+  assert(routing.headers.find(r=>r.source==='/download-audio/:filename').headers.some(h=>h.key==='Content-Disposition'&&h.value==='attachment'));
+});
