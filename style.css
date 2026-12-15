@@ -129,3 +129,19 @@ mark { background: #fff0b8; }
 .format-action.download-action:hover, .format-action.download-action:focus-visible { background: #fde0da; color: #862d23; border-color: #a83e31; }
 .download-icon { width: 20px; height: 20px; flex-shrink: 0; }
 .download-action .file-type { font-size: 10px; font-weight: 700; letter-spacing: .04em; border-left: 1px solid #e2b3aa; padding-left: 9px; }
+
+.results-header { flex-wrap: wrap; align-items: center; padding-bottom: 12px; }
+.results-header h2 { margin-bottom: 5px; }
+.result-count { margin: 0; max-width: none; text-align: left; }
+.sort-control { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.sort-control select, #collapsed-filters button { min-height: 44px; padding: 6px 12px; font: inherit; border: 1px solid var(--line); border-radius: 4px; background: white; color: var(--ink); }
+#collapsed-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+#collapsed-filters button { cursor: pointer; font-size: 14px; }
+.class-card { min-height: auto; }
+.class-card .speaker { font-size: 16px; }
+.class-date { margin: 6px 0; font-weight: 400; letter-spacing: normal; text-transform: none; color: var(--muted); }
+.class-card p { margin: 10px 0 0; }
+.format-actions { min-width: auto; gap: 0; align-items: flex-start; }
+.format-action, .format-action.download-action { min-height: 44px; justify-content: flex-start; padding: 6px 10px; border: 0; background: transparent; color: var(--ink); font-weight: 500; text-decoration: underline; }
+.format-action:hover, .format-action:focus-visible, .format-action.download-action:hover, .format-action.download-action:focus-visible { background: #faf4ef; color: var(--ink); transform: none; }
+@media(max-width:760px) { .format-actions { flex-direction: row; flex-wrap: wrap; margin-top: 10px; } }

@@ -92,7 +92,23 @@ function highlight(value) {
   return String(value ?? '').split(pattern).map((part,i) => i%2 ? '<mark>'+escapeHtml(part)+'</mark>' : escapeHtml(part)).join('');
 }
 function active() {return Boolean($('#query').value.trim() || $('#date-from').value || $('#date-to').value || state.speakers.size || state.topics.size || state.formats.size);}
+function updateCollapsedFilters() {
+  const panel = $('#collapsed-filters');
+  const selections = [];
+  for (const key of ['speakers', 'topics', 'formats']) {
+    for (const value of state[key]) selections.push({key, value, label: value});
+  }
+  for (const side of ['from', 'to']) {
+    const value = $('#date-' + side).value;
+    if (value) selections.push({key: side, value, label: (side === 'from' ? 'From ' : 'To ') + value});
+  }
+  panel.hidden = !$('#filter-controls').hidden || !selections.length;
+  panel.innerHTML = selections.map(({key, value, label}) =>
+    `<button type="button" data-key="${key}" data-value="${escapeHtml(value)}" aria-label="Remove ${escapeHtml(label)}">${escapeHtml(label)} ×</button>`
+  ).join('');
+}
 function updateControls() {
+  updateCollapsedFilters();
   $('#clear-filters').hidden = !active();
   $('#clear-dates').hidden = !$('#date-from').value && !$('#date-to').value;
   $('#clear-from').hidden = !$('#date-from').value;
@@ -141,12 +157,19 @@ function resultCard(r) {
   const date = r.date ? new Date(r.date.slice(0,10)+'T12:00:00') : null;
   const displayDate = date && !Number.isNaN(+date) ? date.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}) : '';
   const actions = [];
-  if (r.content_type === 'Article' && link) actions.push(['Read article',link,'▤']);
+  if (isArticle(r) && link) actions.push(['Read article',link,'▤']);
   const download=audioDownload(r.audio_url);
+  if (url(r.audio_url)) actions.push(['Listen',url(r.audio_url),'♫']);
   if (download) actions.push(['Download audio',download.href,'',download]);
   if (url(r.video_url)) actions.push(['Watch video',url(r.video_url),'▶']);
   if (!actions.length && link) actions.push(['View class',link,'↗']);
-  return `<article class="class-card"><div class="class-card-content"><div class="class-date">${escapeHtml(displayDate)}</div><h3>${link?`<a href="${escapeHtml(link)}" target="_blank" rel="noopener">${highlight(r.title)}</a>`:highlight(r.title)}</h3>${r.description?`<p>${highlight(r.description)}</p>`:''}<div class="card-meta"><span class="speaker">${escapeHtml(r.speakers.join(' · '))}</span>${r.topics.length?`<span class="tags"><strong>Topics/Tags:</strong> ${escapeHtml(r.topics.join(' · '))}</span>`:''}${r.series?`<span class="series">${escapeHtml(r.series)}</span>`:''}</div></div><div class="format-actions">${actions.map(action=>mediaAction(action,r.title)).join('')}</div></article>`;
+  return `<article class="class-card"><div class="class-card-content">
+    <h3>${link?`<a href="${escapeHtml(link)}" target="_blank" rel="noopener">${highlight(r.title)}</a>`:highlight(r.title)}</h3>
+    <div class="speaker">${escapeHtml(r.speakers.join(' · '))}</div>
+    <div class="class-date">${escapeHtml(displayDate)}</div>
+    ${r.topics.length ? `<div class="tags" aria-label="Topics">${escapeHtml(r.topics.join(' · '))}</div>` : ''}
+    ${r.description ? `<p>${highlight(r.description)}</p>` : ''}
+    </div><div class="format-actions">${actions.map(action=>mediaAction(action,r.title)).join('')}</div></article>`;
 }
 function groupResults(matches) {
   const groups = [], series = new Map();
@@ -178,24 +201,47 @@ function groupResults(matches) {
   }
   return groups;
 }
+function isArticle(r) {
+  return normalize(r.content_type) === 'article' || (r.formats || []).includes('Article');
+}
+function quantity(n, singular, plural) {
+  return n.toLocaleString() + ' ' + (n === 1 ? singular : plural);
+}
+function recordCounts(records, matching = false) {
+  const articles = records.filter(isArticle).length;
+  return [
+    quantity(records.length - articles, matching ? 'matching class' : 'class', matching ? 'matching classes' : 'classes'),
+    quantity(articles, matching ? 'matching article' : 'article', matching ? 'matching articles' : 'articles')
+  ];
+}
 function seriesCard(group) {
   const speakers = [...new Set(group.parts.flatMap(r => r.speakers))];
   return `<details class="series-result" data-series="${escapeHtml(group.key)}" ${state.expandedSeries.has(group.key)?'open':''}>
-    <summary><span class="series-summary"><span class="series-label">Series · ${group.parts.length} ${active()?'matching ':''}${group.parts.length===1?'talk':'talks'}</span><span class="series-title">${highlight(group.title)}</span><span class="series-speakers">${escapeHtml(speakers.join(' · '))}</span><span class="series-toggle"><span class="when-closed">Show talks in order</span><span class="when-open">Hide talks</span></span></span></summary>
-    <div class="series-parts">${active()?'<p class="series-note">Only parts matching your search and filters are shown. The prototype may not contain the complete series.</p>':'<p class="series-note">Parts available in this prototype, in order. This may not be the complete series.</p>'}${group.parts.map(resultCard).join('')}</div>
+    <summary><span class="series-summary"><span class="series-label">Program · ${recordCounts(group.parts, true).filter(label => !label.startsWith('0 ')).join(' and ')}</span><span class="series-title">${highlight(group.title)}</span><span class="series-speakers">${escapeHtml(speakers.join(' · '))}</span><span class="series-toggle"><span class="when-closed">Show matching items</span><span class="when-open">Hide matching items</span></span></span></summary>
+    <div class="series-parts">${active()?'<p class="series-note">Only parts matching your search and filters are shown. The prototype may not contain the complete program.</p>':'<p class="series-note">Parts available in this prototype, in order. This may not be the complete program.</p>'}${group.parts.map(resultCard).join('')}</div>
   </details>`;
 }
 function results(matches) {
-  const groups = groupResults(matches);
+  const order = $('#result-sort').value;
+  // First encounter sets program position. groupResults orders its children independently.
+  const chronological = order === 'newest' || order === 'oldest';
+  const ordered = chronological ? [...matches].sort((a, b) => {
+    if (!a.date || !b.date) return Number(!a.date) - Number(!b.date);
+    return order === 'newest' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date);
+  }) : matches;
+  const groups = groupResults(ordered);
   const pages = Math.ceil(groups.length/pageSize);
   state.page = Math.max(0,Math.min(state.page,pages-1));
   const visible = groups.slice(state.page*pageSize,(state.page+1)*pageSize);
   const seriesCount = groups.filter(g => g.type==='series').length;
-  const singleCount = groups.length-seriesCount;
+  const records = groups.flatMap(g => g.type === 'series' ? g.parts : [g.record]);
+  const standaloneClasses = groups.filter(g => g.type === 'item' && !isArticle(g.record)).length;
   $('#status').hidden = true;
   $('#results-heading').textContent = 'Search results';
-  $('#result-count').textContent = `${groups.length.toLocaleString()} ${groups.length===1?'result':'results'} · ${seriesCount} series · ${singleCount} standalone · ${matches.length} talks & articles`;
-  $('#class-list').innerHTML = visible.length ? visible.map(g => g.type==='series'?seriesCard(g):resultCard(g.record)).join('') : '<div class="empty"><h3>No classes found</h3><p>Try broadening your search or clearing a filter.</p></div>';
+  $('#result-count').textContent = recordCounts(records).join(' · ') + ' — ' +
+    quantity(seriesCount, 'program', 'programs') + ' · ' +
+    quantity(standaloneClasses, 'standalone class', 'standalone classes');
+  $('#class-list').innerHTML = visible.length ? visible.map(g => g.type==='series'?seriesCard(g):resultCard(g.record)).join('') : '<div class="empty"><h3>No matches found</h3><p>Try broadening your search or clearing a filter.</p></div>';
   const start = Math.max(0,Math.min(state.page-2,pages-5));
   $('#pagination').innerHTML = pages > 1 ? `${state.page?`<button data-page="${state.page-1}" aria-label="Previous page">←</button>`:''}${Array.from({length:Math.min(5,pages)},(_,i) => start+i).map(p => `<button data-page="${p}" ${p===state.page?'aria-current="page"':''}>${p+1}</button>`).join('')}${state.page<pages-1?`<button data-page="${state.page+1}" aria-label="Next page">→</button>`:''}` : '';
 }
@@ -330,6 +376,7 @@ async function loadOnlineFacets() {
 }
 function changed() {state.page=0;run();}
 function clearAll() {
+  $('#result-sort').value='relevance';
   $('#query').value='';$('#date-from').value='';$('#date-to').value='';
   for (const key of ['speakers','topics','formats']) state[key].clear();
   $('#speaker-search').value='';$('#tag-search').value='';refreshFacets();changed();$('#query').focus();
@@ -362,8 +409,19 @@ for(const side of ['from','to']) {
   $('#clear-'+side).addEventListener('click',() => {$('#date-'+side).value='';changed();});
 }
 $('#clear-dates').addEventListener('click',() => {$('#date-from').value='';$('#date-to').value='';changed();});
+$('#result-sort').addEventListener('change', changed);
+$('#collapsed-filters').addEventListener('click', event => {
+  const button = event.target.closest('button[data-key]');
+  if (!button) return;
+  const {key, value} = button.dataset;
+  if (key === 'from' || key === 'to') $('#date-' + key).value = '';
+  else state[key].delete(value);
+  refreshFacets();
+  changed();
+  ($('#collapsed-filters button') || $('#toggle-filters')).focus();
+});
 $('#clear-filters').addEventListener('click',clearAll);
-$('#toggle-filters').addEventListener('click',() => {const hidden=!$('#filter-controls').hidden;$('#filter-controls').hidden=hidden;$('#toggle-filters').setAttribute('aria-expanded',String(!hidden));$('#toggle-filters').textContent=hidden?'Show filters':'Hide filters';});
+$('#toggle-filters').addEventListener('click',() => {const hidden=!$('#filter-controls').hidden;$('#filter-controls').hidden=hidden;$('#toggle-filters').setAttribute('aria-expanded',String(!hidden));$('#toggle-filters').textContent=hidden?'Show filters':'Hide filters';updateCollapsedFilters();});
 $('#pagination').addEventListener('click',e => {const b=e.target.closest('[data-page]');if(!b)return;state.page=Number(b.dataset.page);run();$('#results-heading').scrollIntoView({block:'start'});});
 $('#connect').addEventListener('click',() => {for(const k of ['appId','apiKey','indexName'])$('#configform').elements[k].value=config[k]|| (k==='indexName'?'torah-demo-records':'');$('#settings').showModal();});
 $('#close').addEventListener('click',() => $('#settings').close());

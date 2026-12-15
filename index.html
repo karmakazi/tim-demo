@@ -39,6 +39,7 @@
                 <button id="toggle-filters" class="text-button" type="button" aria-expanded="true" aria-controls="filter-controls">Hide filters</button>
               </div>
             </div>
+            <div id="collapsed-filters" role="group" aria-label="Active filters" hidden></div>
             <div id="filter-controls" class="filter-controls">
               <fieldset class="filter-group">
                 <legend>Speakers</legend>
@@ -93,8 +94,15 @@
           <div class="results-header">
             <div>
               <h2 id="results-heading">Search results</h2>
+              <p id="result-count" class="result-count" aria-live="polite"></p>
             </div>
-            <p id="result-count" class="result-count" aria-live="polite"></p>
+            <label class="sort-control">Sort by
+              <select id="result-sort">
+                <option value="relevance">Relevance</option>
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+              </select>
+            </label>
           </div>
           <div id="status" class="status" role="status">Loading classes…</div>
           <p id="connection-status" class="connection-status"></p><div id="class-list" class="class-list" aria-live="polite"></div><nav id="pagination" aria-label="Results pages"></nav>

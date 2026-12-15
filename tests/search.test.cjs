@@ -48,16 +48,16 @@ test('live-style hits support speaker, topic, and inclusive date filters without
   const h=setup();
   h.run("state.speakers.add('Dr. Marc Shapiro')");
   await h.run('run()');
-  assert.match(h.element('#result-count').textContent,/3 talks & articles/);
+  assert.match(h.element('#result-count').textContent,/3 classes · 0 articles/);
   h.element('#date-from').value='2026-11-01';h.element('#date-to').value='2026-11-16';
   await h.run('run()');
-  assert.match(h.element('#result-count').textContent,/2 talks & articles/);
+  assert.match(h.element('#result-count').textContent,/2 classes · 0 articles/);
   assert.match(h.element('#class-list').innerHTML,/Part 3/);
   assert.doesNotMatch(h.element('#class-list').innerHTML,/Part 1/);
   h.run("state.speakers.clear();state.topics.add('Chanukah')");
   h.element('#date-from').value='2026-11-13';h.element('#date-to').value='2026-11-13';
   await h.run('run()');
-  assert.match(h.element('#result-count').textContent,/2 standalone · 2 talks & articles/);
+  assert.match(h.element('#result-count').textContent,/0 classes · 2 articles/);
   assert.equal(h.requests(),1,'changing filters reuses the same query result');
 });
 
@@ -98,8 +98,8 @@ test('expanded index retrieves disjoint partitions beyond the 1000-hit ceiling',
   assert.equal(requests,5);
   h.run("state.formats.add('Audio')");
   await h.run('run()');
-  assert.match(h.element('#result-count').textContent,/10 results · 10 series/);
-  assert.match(h.element('#result-count').textContent,/2000 talks & articles/);
+  assert.match(h.element('#result-count').textContent,/10 programs/);
+  assert.match(h.element('#result-count').textContent,/2,000 classes/);
 });
 
 test('incomplete partition export reports mismatch rather than losing content',async()=>{
@@ -209,7 +209,7 @@ test('audio downloads use a same-origin route and safe original filename',()=>{
 
 test('audio is a download action while video remains an external link',()=>{
   const h=setup();h.context.item={title:'Test talk',date:'2026-11-01',speakers:[],topics:[],series:'',content_type:'Class',url:'https://torahinmotion.org/classes/test',audio_url:'https://torahinmotion.org/system/files/Test.mp3',video_url:'https://youtu.be/test'};
-  const html=h.run('resultCard(item)');assert.match(html,/download-action/);assert.match(html,/download="Test.mp3"/);assert.match(html,/Download audio/);assert.doesNotMatch(html,/Listen/);
+  const html=h.run('resultCard(item)');assert.match(html,/download-action/);assert.match(html,/download="Test.mp3"/);assert.match(html,/Download audio/);assert.match(html,/aria-label="Listen: Test talk"/);
   const audio=html.match(/<a class="format-action download-action"[^>]+>/)[0];assert.doesNotMatch(audio,/target=/);
   assert.match(html,/href="https:\/\/youtu.be\/test" target="_blank"/);
   const routing=JSON.parse(fs.readFileSync(path.join(__dirname,'../vercel.json'),'utf8'));
@@ -250,4 +250,20 @@ test('shared spelling list and Algolia export remain synchronized and unambiguou
   const exported=JSON.parse(fs.readFileSync(path.join(__dirname,'../algolia-synonyms.json'),'utf8'));
   assert.deepEqual(groups,exported.map(g=>g.synonyms));
   const aliases=groups.flat();assert.equal(new Set(aliases).size,aliases.length);
+});
+
+test('date sorts place programs by matching dates without changing part order or inflating counts', () => {
+  const h = setup();
+  h.context.matches = [h.context.rows[3], ...h.context.rows.slice(0, 3), h.context.rows[0]];
+  for (const [order, first] of [['relevance', 'Chanukah A'], ['oldest', 'Palachi'], ['newest', 'Palachi']]) {
+    h.element('#result-sort').value = order;
+    h.run('results(matches)');
+    const html = h.element('#class-list').innerHTML;
+    assert.match(h.element('#result-count').textContent, /3 classes · 1 article — 1 program/);
+    assert.ok(html.indexOf(first) <= Math.min(html.indexOf('Palachi'), html.indexOf('Chanukah A')));
+    assert.ok(html.indexOf('Part 1') < html.indexOf('Part 5'));
+  }
+  h.context.matches = h.context.matches.filter(r => r.objectID !== '5');
+  h.run('results(matches)');
+  assert.ok(h.element('#class-list').innerHTML.indexOf('Chanukah A') < h.element('#class-list').innerHTML.indexOf('Palachi'));
 });
