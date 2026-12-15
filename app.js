@@ -344,4 +344,9 @@ $('#connect').addEventListener('click',() => {for(const k of ['appId','apiKey','
 $('#close').addEventListener('click',() => $('#settings').close());
 $('#configform').addEventListener('submit',e => {e.preventDefault();config=Object.fromEntries([...new FormData(e.target)].map(([k,v]) => [k,v.trim()]));try{localStorage.setItem('torah-search-config',JSON.stringify(config));}catch{}$('#settings').close();state.page=0;state.indexSize=null;run();loadOnlineFacets();});
 $('#disconnect').addEventListener('click',() => {config={indexName:'torah-demo-records'};try{localStorage.removeItem('torah-search-config');}catch{}state.facets=null;state.indexSize=null;$('#settings').close();changed();});
+
+// Apply a query passed from the homepage before the initial search runs.
+const incomingQuery = new URLSearchParams(window.location.search).get('q');
+if (incomingQuery !== null) $('#query').value = incomingQuery;
+
 fetch('records.json').then(r => {if(!r.ok)throw Error('The sample records could not be loaded.');return r.json();}).then(data => {state.records=data.map(record);state.recordByID=new Map(state.records.map(r=>[r.objectID,r]));state.recordByURL=new Map(state.records.map(r=>[r.url,r]));run();loadOnlineFacets();}).catch(error => {$('#status').textContent=error.message;$('#status').classList.add('error');});
