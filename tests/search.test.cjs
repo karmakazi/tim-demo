@@ -19,6 +19,7 @@ function setup() {
     window:{TORAH_SEARCH_CONFIG:{appId:'TEST',apiKey:'test-only',indexName:'test-index'}},
     localStorage:{getItem(){return null;}}, URL, console
   });
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../transliterations.js'),'utf8'),context);
   const source = fs.readFileSync(path.join(__dirname,'../app.js'),'utf8');
   vm.runInContext(source.slice(0,source.indexOf("$('#class-list').addEventListener")),context);
   const rows = [
@@ -214,4 +215,39 @@ test('audio is a download action while video remains an external link',()=>{
   const routing=JSON.parse(fs.readFileSync(path.join(__dirname,'../vercel.json'),'utf8'));
   assert(routing.rewrites.some(r=>r.source==='/download-audio/:filename'&&r.destination==='https://torahinmotion.org/system/files/:filename'));
   assert(routing.headers.find(r=>r.source==='/download-audio/:filename').headers.some(h=>h.key==='Content-Disposition'&&h.value==='attachment'));
+});
+
+test('spelling groups match equivalent single and multiword variants without changing quoted phrases',()=>{
+  const h=setup();
+  for(const [a,b] of [['Shabbos','Shabbat'],['Hanukkah','Chanukah'],['halakhah','halacha'],['Pirkei Avos','Pirkei Avot'],['Shulhan Arukh','Shulchan Aruch']]) {
+    h.context.a=a;h.context.b=b;
+    assert.equal(h.run('tokens(a).join(" ")'),h.run('tokens(b).join(" ")'));
+    assert(h.run('spellingMatch(b,a)'));
+  }
+  assert.equal(h.run('spellingMatch("Ramban","Rambam")'),false);
+  assert.equal(h.run('matchesPhrases({title:"Shabbat",speakers:[],topics:[],series:"",description:""},queryPlan(\'"Shabbos"\'))'),false);
+  h.element('#query').value='Hanukkah';assert.equal(h.run('localMatches().length'),3);
+});
+
+test('speaker and topic option search accepts aliases and retains selectable original values',()=>{
+  const h=setup();h.run("state.facets={speakers:{'Rabbi Mosheh Cohen':1},topics:{'Shabbat':2}};");
+  h.element('#tag-search').value='Shabbos';h.run('renderFacet("topics","tag")');
+  assert.match(h.element('#tag-options').innerHTML,/data-value="Shabbat"/);
+  h.element('#speaker-search').value='Moshe';h.run('renderFacet("speakers","speaker")');
+  assert.match(h.element('#speaker-options').innerHTML,/data-value="Rabbi Mosheh Cohen"/);
+});
+
+test('live mode recovers alternate spellings even when index synonyms are not installed',async()=>{
+  const h=setup();let calls=0;
+  h.context.searchAlgolia=async params=>{calls++;return {hits:params.query?[]:h.context.rows,nbHits:params.query?0:h.context.rows.length,nbPages:1};};
+  const hits=await h.run('getSearchMatches("Hanukkah")');assert.equal(hits.length,3);
+  assert.equal(calls,2);
+  await h.run('getSearchMatches("Shabbos")');assert.equal(calls,3,'catalog is cached across alias queries');
+});
+
+test('shared spelling list and Algolia export remain synchronized and unambiguous',()=>{
+  const h=setup();const groups=JSON.parse(h.run('JSON.stringify(synonymGroups)'));
+  const exported=JSON.parse(fs.readFileSync(path.join(__dirname,'../algolia-synonyms.json'),'utf8'));
+  assert.deepEqual(groups,exported.map(g=>g.synonyms));
+  const aliases=groups.flat();assert.equal(new Set(aliases).size,aliases.length);
 });

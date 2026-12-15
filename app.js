@@ -8,8 +8,25 @@ const searchCache = new Map();
 let config = {...window.TORAH_SEARCH_CONFIG};
 try { const stored = JSON.parse(localStorage.getItem('torah-search-config')); if (stored) config = {...config,...stored}; } catch {}
 const online = () => Boolean(config.appId && config.apiKey && config.indexName);
-const synonymGroups = [['shabbat','shabbos'],['bereishit','breisheet','bereshit','bereishis'],['chanukah','hanukkah','chanuka','hanukah'],['pesach','passover'],['sukkot','succot','sukkos']];
-function tokens(text) {return normalize(text).replace(/[^a-z0-9\u0590-\u05ff]+/g,' ').split(' ').filter(Boolean).map(w => synonymGroups.find(g => g.includes(w))?.[0] || w);}
+const synonymGroups = window.TORAH_TRANSLITERATIONS || [];
+const aliasEntries = synonymGroups.flatMap(g=>g.map(alias=>[literalWords(alias),g[0]])).sort((a,b)=>b[0].length-a[0].length);
+function tokens(text) {
+  const words=literalWords(text), result=[];
+  for(let i=0;i<words.length;) {
+    const entry=aliasEntries.find(([parts])=>parts.every((w,j)=>words[i+j]===w));
+    if(entry) {result.push(...entry[1].split(' '));i+=entry[0].length;}
+    else result.push(words[i++]);
+  }
+  return result;
+}
+function spellingMatch(value,query) {
+  const words=tokens(value);
+  return tokens(query).every(t=>words.some(w=>w.startsWith(t)));
+}
+function hasSpellingAlias(query) {
+  const words=literalWords(query);
+  return aliasEntries.some(([parts])=>words.some((_,i)=>parts.every((w,j)=>words[i+j]===w)));
+}
 // Remove conversational scaffolding, not negations or words inside quotes.
 const queryFillers = new Set(('a an the how what which who when where why is are was were do does did can could would should i me my we our you your please find show tell about of on in at to for from with and or classes class talks talk lectures lecture articles article').split(' '));
 function literalWords(text) { return normalize(text).replace(/[^a-z0-9\u0590-\u05ff]+/g,' ').trim().split(/\s+/).filter(Boolean); }
@@ -88,7 +105,7 @@ function updateControls() {
 function renderFacet(key,prefix) {
   const term = normalize($('#'+prefix+'-search').value);
   const values = state.facets?.[key] ? Object.keys(state.facets[key]) : [...new Set(state.records.flatMap(r => r[key]))];
-  const matches = values.filter(v => !state[key].has(v) && normalize(v).includes(term)).sort((a,b) => a.localeCompare(b));
+  const matches = values.filter(v => !state[key].has(v) && (!term || spellingMatch(v,term))).sort((a,b) => a.localeCompare(b));
   $('#'+prefix+'-options').innerHTML = matches.length ? matches.map(v => `<button class="facet-option" type="button" data-facet="${key}" data-value="${escapeHtml(v)}">${escapeHtml(v)}</button>`).join('') : '<span class="status">No matches</span>';
 }
 function refreshFacets() {renderFacet('speakers','speaker');renderFacet('topics','tag');}
@@ -240,7 +257,15 @@ async function getSearchMatches(query) {
     const plan=queryPlan(query);
     const params = {query:plan.query,typoTolerance:true,minWordSizefor1Typo:5,minWordSizefor2Typos:8,hitsPerPage:1000,getRankingInfo:true,
       advancedSyntax:true,advancedSyntaxFeatures:['exactPhrase'],removeWordsIfNoResults:'none',removeStopWords:false};
-    const hits=await fetchCompleteSearch(params);
+    let hits=await fetchCompleteSearch(params);
+    // The prototype can use aliases without an Algolia write key. Reuse the
+    // complete cached catalog for spelling matches; retain Algolia typo hits.
+    // Quoted phrases stay literal and are checked below.
+    if(query.trim() && hasSpellingAlias(plan.query)) {
+      const catalog=await getSearchMatches('');
+      const aliases=catalog.filter(r=>spellingMatch(searchFields(r).join(' '),plan.query)&&matchesPhrases(r,plan));
+      hits=[...new Map([...hits,...aliases].map(r=>[r.objectID,r])).values()];
+    }
     return rankSearchHits(hits.map(record).filter(r=>matchesPhrases(r,plan)),query);
   })();
   searchCache.set(key,{time:Date.now(),promise});

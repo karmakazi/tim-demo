@@ -1,47 +1,866 @@
 [
   {
-    "objectID": "syn-0",
+    "objectID": "hebrew-0",
     "type": "synonym",
     "synonyms": [
-      "Shabbat",
-      "Shabbos"
+      "shabbat",
+      "shabbos"
     ]
   },
   {
-    "objectID": "syn-1",
+    "objectID": "hebrew-1",
     "type": "synonym",
     "synonyms": [
-      "Bereishit",
-      "Breisheet",
-      "Bereshit",
-      "Bereishis"
+      "bereishit",
+      "breisheet",
+      "bereshit",
+      "bereishis",
+      "bereshis",
+      "breishit"
     ]
   },
   {
-    "objectID": "syn-2",
+    "objectID": "hebrew-2",
     "type": "synonym",
     "synonyms": [
-      "Chanukah",
-      "Hanukkah",
-      "Chanuka",
-      "Hanukah"
+      "chanukah",
+      "hanukkah",
+      "chanuka",
+      "hanukah",
+      "hanukka",
+      "channukah"
     ]
   },
   {
-    "objectID": "syn-3",
+    "objectID": "hebrew-3",
     "type": "synonym",
     "synonyms": [
-      "Pesach",
-      "Passover"
+      "pesach",
+      "passover"
     ]
   },
   {
-    "objectID": "syn-4",
+    "objectID": "hebrew-4",
     "type": "synonym",
     "synonyms": [
-      "Sukkot",
-      "Succot",
-      "Sukkos"
+      "sukkot",
+      "succot",
+      "sukkos",
+      "succos"
+    ]
+  },
+  {
+    "objectID": "hebrew-5",
+    "type": "synonym",
+    "synonyms": [
+      "shavuot",
+      "shavuos",
+      "shavuoth"
+    ]
+  },
+  {
+    "objectID": "hebrew-6",
+    "type": "synonym",
+    "synonyms": [
+      "rosh hashanah",
+      "rosh hashana",
+      "rosh hashonah"
+    ]
+  },
+  {
+    "objectID": "hebrew-7",
+    "type": "synonym",
+    "synonyms": [
+      "yom kippur",
+      "yom hakippurim"
+    ]
+  },
+  {
+    "objectID": "hebrew-8",
+    "type": "synonym",
+    "synonyms": [
+      "shemini atzeret",
+      "shmini atzeret",
+      "shemini atzeres"
+    ]
+  },
+  {
+    "objectID": "hebrew-9",
+    "type": "synonym",
+    "synonyms": [
+      "simchat torah",
+      "simchas torah"
+    ]
+  },
+  {
+    "objectID": "hebrew-10",
+    "type": "synonym",
+    "synonyms": [
+      "tisha bav",
+      "tisha b av",
+      "tishah b av"
+    ]
+  },
+  {
+    "objectID": "hebrew-11",
+    "type": "synonym",
+    "synonyms": [
+      "tu bishvat",
+      "tu b shevat",
+      "tu beshvat"
+    ]
+  },
+  {
+    "objectID": "hebrew-12",
+    "type": "synonym",
+    "synonyms": [
+      "halacha",
+      "halakhah",
+      "halakha",
+      "halachah"
+    ]
+  },
+  {
+    "objectID": "hebrew-13",
+    "type": "synonym",
+    "synonyms": [
+      "halachic",
+      "halakhic"
+    ]
+  },
+  {
+    "objectID": "hebrew-14",
+    "type": "synonym",
+    "synonyms": [
+      "mitzvah",
+      "mitsvah",
+      "mitzva",
+      "mitsva"
+    ]
+  },
+  {
+    "objectID": "hebrew-15",
+    "type": "synonym",
+    "synonyms": [
+      "mitzvot",
+      "mitzvos",
+      "mitsvot"
+    ]
+  },
+  {
+    "objectID": "hebrew-16",
+    "type": "synonym",
+    "synonyms": [
+      "tefillah",
+      "tefila",
+      "tefilah",
+      "tefilloh"
+    ]
+  },
+  {
+    "objectID": "hebrew-17",
+    "type": "synonym",
+    "synonyms": [
+      "tefillin",
+      "tefilin"
+    ]
+  },
+  {
+    "objectID": "hebrew-18",
+    "type": "synonym",
+    "synonyms": [
+      "kashrut",
+      "kashrus",
+      "kashruth"
+    ]
+  },
+  {
+    "objectID": "hebrew-19",
+    "type": "synonym",
+    "synonyms": [
+      "kosher",
+      "kasher"
+    ]
+  },
+  {
+    "objectID": "hebrew-20",
+    "type": "synonym",
+    "synonyms": [
+      "teshuvah",
+      "teshuva",
+      "tshuva",
+      "tshuvah"
+    ]
+  },
+  {
+    "objectID": "hebrew-21",
+    "type": "synonym",
+    "synonyms": [
+      "tzedakah",
+      "tzedaka",
+      "tsedakah"
+    ]
+  },
+  {
+    "objectID": "hebrew-22",
+    "type": "synonym",
+    "synonyms": [
+      "chesed",
+      "hesed",
+      "chessed"
+    ]
+  },
+  {
+    "objectID": "hebrew-23",
+    "type": "synonym",
+    "synonyms": [
+      "chumash",
+      "humash"
+    ]
+  },
+  {
+    "objectID": "hebrew-24",
+    "type": "synonym",
+    "synonyms": [
+      "tanakh",
+      "tanach"
+    ]
+  },
+  {
+    "objectID": "hebrew-25",
+    "type": "synonym",
+    "synonyms": [
+      "mishnah",
+      "mishna"
+    ]
+  },
+  {
+    "objectID": "hebrew-26",
+    "type": "synonym",
+    "synonyms": [
+      "mishnayot",
+      "mishnayos"
+    ]
+  },
+  {
+    "objectID": "hebrew-27",
+    "type": "synonym",
+    "synonyms": [
+      "gemara",
+      "gemarah"
+    ]
+  },
+  {
+    "objectID": "hebrew-28",
+    "type": "synonym",
+    "synonyms": [
+      "talmud",
+      "talmudh"
+    ]
+  },
+  {
+    "objectID": "hebrew-29",
+    "type": "synonym",
+    "synonyms": [
+      "midrash",
+      "medrash"
+    ]
+  },
+  {
+    "objectID": "hebrew-30",
+    "type": "synonym",
+    "synonyms": [
+      "kabbalah",
+      "kabalah",
+      "kabbala"
+    ]
+  },
+  {
+    "objectID": "hebrew-31",
+    "type": "synonym",
+    "synonyms": [
+      "hasidic",
+      "chasidic",
+      "chassidic",
+      "hassidic"
+    ]
+  },
+  {
+    "objectID": "hebrew-32",
+    "type": "synonym",
+    "synonyms": [
+      "hasidism",
+      "chasidism",
+      "chassidism",
+      "hassidism"
+    ]
+  },
+  {
+    "objectID": "hebrew-33",
+    "type": "synonym",
+    "synonyms": [
+      "chassidut",
+      "chassidus",
+      "hasidut",
+      "hasidus"
+    ]
+  },
+  {
+    "objectID": "hebrew-34",
+    "type": "synonym",
+    "synonyms": [
+      "ashkenazi",
+      "ashkenazic"
+    ]
+  },
+  {
+    "objectID": "hebrew-35",
+    "type": "synonym",
+    "synonyms": [
+      "sephardi",
+      "sefardi",
+      "sephardic",
+      "sefardic"
+    ]
+  },
+  {
+    "objectID": "hebrew-36",
+    "type": "synonym",
+    "synonyms": [
+      "shulchan aruch",
+      "shulhan arukh",
+      "shulchan arukh",
+      "shulhan aruch"
+    ]
+  },
+  {
+    "objectID": "hebrew-37",
+    "type": "synonym",
+    "synonyms": [
+      "pirkei avot",
+      "pirke avot",
+      "pirkei avos",
+      "pirke avos"
+    ]
+  },
+  {
+    "objectID": "hebrew-38",
+    "type": "synonym",
+    "synonyms": [
+      "beis hamikdash",
+      "beit hamikdash",
+      "bet hamikdash"
+    ]
+  },
+  {
+    "objectID": "hebrew-39",
+    "type": "synonym",
+    "synonyms": [
+      "beis midrash",
+      "beit midrash",
+      "bet midrash"
+    ]
+  },
+  {
+    "objectID": "hebrew-40",
+    "type": "synonym",
+    "synonyms": [
+      "vayikra",
+      "vayiqra"
+    ]
+  },
+  {
+    "objectID": "hebrew-41",
+    "type": "synonym",
+    "synonyms": [
+      "bamidbar",
+      "bemidbar"
+    ]
+  },
+  {
+    "objectID": "hebrew-42",
+    "type": "synonym",
+    "synonyms": [
+      "shemot",
+      "shemos",
+      "shmot"
+    ]
+  },
+  {
+    "objectID": "hebrew-43",
+    "type": "synonym",
+    "synonyms": [
+      "devarim",
+      "dvarim"
+    ]
+  },
+  {
+    "objectID": "hebrew-44",
+    "type": "synonym",
+    "synonyms": [
+      "toldot",
+      "toldos",
+      "toldoth"
+    ]
+  },
+  {
+    "objectID": "hebrew-45",
+    "type": "synonym",
+    "synonyms": [
+      "noach",
+      "noah"
+    ]
+  },
+  {
+    "objectID": "hebrew-46",
+    "type": "synonym",
+    "synonyms": [
+      "lech lecha",
+      "lekh lekha"
+    ]
+  },
+  {
+    "objectID": "hebrew-47",
+    "type": "synonym",
+    "synonyms": [
+      "vayera",
+      "vayeira"
+    ]
+  },
+  {
+    "objectID": "hebrew-48",
+    "type": "synonym",
+    "synonyms": [
+      "vayishlach",
+      "vayishlah"
+    ]
+  },
+  {
+    "objectID": "hebrew-49",
+    "type": "synonym",
+    "synonyms": [
+      "vayeshev",
+      "vayeishev"
+    ]
+  },
+  {
+    "objectID": "hebrew-50",
+    "type": "synonym",
+    "synonyms": [
+      "miketz",
+      "mikeitz"
+    ]
+  },
+  {
+    "objectID": "hebrew-51",
+    "type": "synonym",
+    "synonyms": [
+      "vayigash",
+      "vayiggash"
+    ]
+  },
+  {
+    "objectID": "hebrew-52",
+    "type": "synonym",
+    "synonyms": [
+      "vayechi",
+      "vaychi"
+    ]
+  },
+  {
+    "objectID": "hebrew-53",
+    "type": "synonym",
+    "synonyms": [
+      "vaera",
+      "vaeira"
+    ]
+  },
+  {
+    "objectID": "hebrew-54",
+    "type": "synonym",
+    "synonyms": [
+      "beshalach",
+      "beshallach"
+    ]
+  },
+  {
+    "objectID": "hebrew-55",
+    "type": "synonym",
+    "synonyms": [
+      "yitro",
+      "yisro"
+    ]
+  },
+  {
+    "objectID": "hebrew-56",
+    "type": "synonym",
+    "synonyms": [
+      "mishpatim",
+      "mishpotim"
+    ]
+  },
+  {
+    "objectID": "hebrew-57",
+    "type": "synonym",
+    "synonyms": [
+      "terumah",
+      "teruma",
+      "trumah"
+    ]
+  },
+  {
+    "objectID": "hebrew-58",
+    "type": "synonym",
+    "synonyms": [
+      "tetzaveh",
+      "tetzave",
+      "tetzavveh"
+    ]
+  },
+  {
+    "objectID": "hebrew-59",
+    "type": "synonym",
+    "synonyms": [
+      "tazria",
+      "tazriah"
+    ]
+  },
+  {
+    "objectID": "hebrew-60",
+    "type": "synonym",
+    "synonyms": [
+      "metzora",
+      "metsora"
+    ]
+  },
+  {
+    "objectID": "hebrew-61",
+    "type": "synonym",
+    "synonyms": [
+      "acharei mot",
+      "acharei mos",
+      "aharei mot"
+    ]
+  },
+  {
+    "objectID": "hebrew-62",
+    "type": "synonym",
+    "synonyms": [
+      "kedoshim",
+      "qedoshim"
+    ]
+  },
+  {
+    "objectID": "hebrew-63",
+    "type": "synonym",
+    "synonyms": [
+      "behar",
+      "b har"
+    ]
+  },
+  {
+    "objectID": "hebrew-64",
+    "type": "synonym",
+    "synonyms": [
+      "bechukotai",
+      "bechukosai",
+      "behukotai"
+    ]
+  },
+  {
+    "objectID": "hebrew-65",
+    "type": "synonym",
+    "synonyms": [
+      "naso",
+      "nasoh"
+    ]
+  },
+  {
+    "objectID": "hebrew-66",
+    "type": "synonym",
+    "synonyms": [
+      "behaalotcha",
+      "beha alotcha",
+      "beha alotekha"
+    ]
+  },
+  {
+    "objectID": "hebrew-67",
+    "type": "synonym",
+    "synonyms": [
+      "shelach",
+      "shlach",
+      "shelakh"
+    ]
+  },
+  {
+    "objectID": "hebrew-68",
+    "type": "synonym",
+    "synonyms": [
+      "korach",
+      "korah"
+    ]
+  },
+  {
+    "objectID": "hebrew-69",
+    "type": "synonym",
+    "synonyms": [
+      "chukat",
+      "chukas",
+      "hukat"
+    ]
+  },
+  {
+    "objectID": "hebrew-70",
+    "type": "synonym",
+    "synonyms": [
+      "balak",
+      "balaq"
+    ]
+  },
+  {
+    "objectID": "hebrew-71",
+    "type": "synonym",
+    "synonyms": [
+      "pinchas",
+      "pinhas"
+    ]
+  },
+  {
+    "objectID": "hebrew-72",
+    "type": "synonym",
+    "synonyms": [
+      "matot",
+      "mattot",
+      "matos"
+    ]
+  },
+  {
+    "objectID": "hebrew-73",
+    "type": "synonym",
+    "synonyms": [
+      "masei",
+      "massei",
+      "masey"
+    ]
+  },
+  {
+    "objectID": "hebrew-74",
+    "type": "synonym",
+    "synonyms": [
+      "vaetchanan",
+      "vaeschanan",
+      "vaetchannan"
+    ]
+  },
+  {
+    "objectID": "hebrew-75",
+    "type": "synonym",
+    "synonyms": [
+      "eikev",
+      "ekev",
+      "eqev"
+    ]
+  },
+  {
+    "objectID": "hebrew-76",
+    "type": "synonym",
+    "synonyms": [
+      "reeh",
+      "re eh"
+    ]
+  },
+  {
+    "objectID": "hebrew-77",
+    "type": "synonym",
+    "synonyms": [
+      "ki tetze",
+      "ki teitzei",
+      "ki seitzei"
+    ]
+  },
+  {
+    "objectID": "hebrew-78",
+    "type": "synonym",
+    "synonyms": [
+      "ki tavo",
+      "ki savo",
+      "ki tabo"
+    ]
+  },
+  {
+    "objectID": "hebrew-79",
+    "type": "synonym",
+    "synonyms": [
+      "nitzavim",
+      "nitsavim"
+    ]
+  },
+  {
+    "objectID": "hebrew-80",
+    "type": "synonym",
+    "synonyms": [
+      "vayelech",
+      "vayelekh"
+    ]
+  },
+  {
+    "objectID": "hebrew-81",
+    "type": "synonym",
+    "synonyms": [
+      "haazinu",
+      "ha azinu"
+    ]
+  },
+  {
+    "objectID": "hebrew-82",
+    "type": "synonym",
+    "synonyms": [
+      "vezot haberakhah",
+      "vezot haberacha",
+      "vezos haberachah"
+    ]
+  },
+  {
+    "objectID": "hebrew-83",
+    "type": "synonym",
+    "synonyms": [
+      "megillah",
+      "megila",
+      "megilah"
+    ]
+  },
+  {
+    "objectID": "hebrew-84",
+    "type": "synonym",
+    "synonyms": [
+      "ketubot",
+      "kesubos",
+      "ketuboth"
+    ]
+  },
+  {
+    "objectID": "hebrew-85",
+    "type": "synonym",
+    "synonyms": [
+      "berakhot",
+      "berachot",
+      "berachos"
+    ]
+  },
+  {
+    "objectID": "hebrew-86",
+    "type": "synonym",
+    "synonyms": [
+      "avodah",
+      "avoda"
+    ]
+  },
+  {
+    "objectID": "hebrew-87",
+    "type": "synonym",
+    "synonyms": [
+      "emunah",
+      "emuna"
+    ]
+  },
+  {
+    "objectID": "hebrew-88",
+    "type": "synonym",
+    "synonyms": [
+      "machzor",
+      "mahzor"
+    ]
+  },
+  {
+    "objectID": "hebrew-89",
+    "type": "synonym",
+    "synonyms": [
+      "haggadah",
+      "hagadah",
+      "haggada"
+    ]
+  },
+  {
+    "objectID": "hebrew-90",
+    "type": "synonym",
+    "synonyms": [
+      "havdalah",
+      "havdala"
+    ]
+  },
+  {
+    "objectID": "hebrew-91",
+    "type": "synonym",
+    "synonyms": [
+      "kiddush",
+      "kidush"
+    ]
+  },
+  {
+    "objectID": "hebrew-92",
+    "type": "synonym",
+    "synonyms": [
+      "challah",
+      "hallah",
+      "chala"
+    ]
+  },
+  {
+    "objectID": "hebrew-93",
+    "type": "synonym",
+    "synonyms": [
+      "menorah",
+      "menora"
+    ]
+  },
+  {
+    "objectID": "hebrew-94",
+    "type": "synonym",
+    "synonyms": [
+      "mashiach",
+      "moshiach",
+      "mashiah"
+    ]
+  },
+  {
+    "objectID": "hebrew-95",
+    "type": "synonym",
+    "synonyms": [
+      "moshe",
+      "mosheh"
+    ]
+  },
+  {
+    "objectID": "hebrew-96",
+    "type": "synonym",
+    "synonyms": [
+      "yaakov",
+      "yaaqov"
+    ]
+  },
+  {
+    "objectID": "hebrew-97",
+    "type": "synonym",
+    "synonyms": [
+      "yechezkel",
+      "yehezkel"
+    ]
+  },
+  {
+    "objectID": "hebrew-98",
+    "type": "synonym",
+    "synonyms": [
+      "rambam",
+      "maimonides"
+    ]
+  },
+  {
+    "objectID": "hebrew-99",
+    "type": "synonym",
+    "synonyms": [
+      "ramban",
+      "nachmanides"
     ]
   }
 ]
