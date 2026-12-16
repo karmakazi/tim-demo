@@ -20,6 +20,7 @@ function setup() {
     localStorage:{getItem(){return null;}}, URL, console
   });
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../transliterations.js'),'utf8'),context);
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../topic-tree.js'),'utf8'),context);
   const source = fs.readFileSync(path.join(__dirname,'../app.js'),'utf8');
   vm.runInContext(source.slice(0,source.indexOf("$('#class-list').addEventListener")),context);
   const rows = [
@@ -54,7 +55,7 @@ test('live-style hits support speaker, topic, and inclusive date filters without
   assert.match(h.element('#result-count').textContent,/2 classes · 0 articles/);
   assert.match(h.element('#class-list').innerHTML,/Part 3/);
   assert.doesNotMatch(h.element('#class-list').innerHTML,/Part 1/);
-  h.run("state.speakers.clear();state.topics.add('Chanukah')");
+  h.run("state.speakers.clear();state.topics.add('Jewish Holidays › Chanukah')");
   h.element('#date-from').value='2026-11-13';h.element('#date-to').value='2026-11-13';
   await h.run('run()');
   assert.match(h.element('#result-count').textContent,/0 classes · 2 articles/);
@@ -266,4 +267,22 @@ test('date sorts place programs by matching dates without changing part order or
   h.context.matches = h.context.matches.filter(r => r.objectID !== '5');
   h.run('results(matches)');
   assert.ok(h.element('#class-list').innerHTML.indexOf('Chanukah A') < h.element('#class-list').innerHTML.indexOf('Palachi'));
+});
+
+test('Shoftim term IDs separate the actual records and remain selectable via parent or search', () => {
+  const h = setup();
+  h.context.sample = JSON.parse(fs.readFileSync(path.join(__dirname, '../records.json'), 'utf8'))
+    .filter(row => row.topics.includes('Shoftim'));
+  for (const id of ['3927', '3935']) {
+    h.context.id = id;
+    const expected = h.context.sample.filter(r => r.topic_ids.includes(id)).map(r => r.objectID).sort();
+    assert.ok(expected.length);
+    h.run('state.topics.clear();state.topics.add(topicPath(id))');
+    assert.deepEqual(Array.from(h.run('sample.map(record).filter(matchesFilters).map(r=>r.objectID).sort()')), expected);
+    h.run('state.topics.clear();state.topics.add(topicPath(topicTree[id].parent))');
+    assert.ok(h.run('sample.map(record).filter(matchesFilters).length') >= expected.length);
+    h.run('state.topics.clear()');
+    const html = h.run("browseTopics(sample.flatMap(r=>record(r).topicPaths),'shoftim')");
+    assert.ok(html.includes(h.run('topicPath(id)')));
+  }
 });

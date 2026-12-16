@@ -60,6 +60,55 @@ function relevanceScore(r,plan) {
     return score+(matched+exact*2)*weight+(adjacent?weight*4:0);
   },0);
 }
+// Keep paths as filter values so identical leaf names remain distinct.
+const topicTree = window.TORAH_TOPIC_TREE || {};
+const topicSeparator = ' › ';
+function topicPath(id) {
+  const names = [];
+  for (let node = topicTree[id]; node; node = topicTree[node.parent]) names.unshift(node.name);
+  return names.join(topicSeparator);
+}
+const pathsByName = new Map();
+for (const [id, node] of Object.entries(topicTree)) {
+  const paths = pathsByName.get(normalize(node.name)) || [];
+  paths.push(topicPath(id));
+  pathsByName.set(normalize(node.name), paths);
+}
+function recordTopicPaths(r, verifiedIds) {
+  const paths = new Set(verifiedIds.filter(id => topicTree[id]).map(topicPath));
+  for (const name of r.topics) {
+    if ([...paths].some(path => path.split(topicSeparator).at(-1) === name)) continue;
+    const candidates = pathsByName.get(normalize(name)) || [];
+    if (candidates.length === 1) paths.add(candidates[0]);
+    else paths.add('Other topics' + topicSeparator + name);
+  }
+  return [...paths];
+}
+function browseTopics(paths, term) {
+  const root = new Map();
+  for (const path of paths) {
+    let children = root;
+    let prefix = [];
+    for (const name of path.split(topicSeparator)) {
+      prefix.push(name);
+      if (!children.has(name)) children.set(name, {path: prefix.join(topicSeparator), children: new Map()});
+      children = children.get(name).children;
+    }
+  }
+  const button = (path, label) => `<button type="button" class="facet-option" data-facet="topics" data-value="${escapeHtml(path)}">${escapeHtml(label)}</button>`;
+  function branch(nodes) {
+    return [...nodes].sort(([a],[b]) => a.localeCompare(b)).map(([name, {path, children}]) => {
+      if (term) {
+        const found = spellingMatch(path, term) && !state.topics.has(path);
+        return (found ? button(path, path) : '') + branch(children);
+      }
+      const selected = state.topics.has(path);
+      if (!children.size) return selected ? '' : button(path, name);
+      return `<details><summary>${escapeHtml(name)}</summary><div>${selected ? '' : button(path, 'All ' + name)}${branch(children)}</div></details>`;
+    }).join('');
+  }
+  return branch(root) || '<span class="status">No matches</span>';
+}
 function record(item) {
   const array = value => Array.isArray(value) ? value : value ? [value] : [];
   // Older Algolia uploads may lack media fields. Match verified bundled links
@@ -82,6 +131,7 @@ function record(item) {
   if (url(normalized.video_url)) formats.add('Video');
   if (normalize(item.content_type) === 'article') formats.add('Article');
   normalized.formats = [...formats];
+  normalized.topicPaths = recordTopicPaths(normalized, item.topic_ids || bundled.topic_ids || []);
   return normalized;
 }
 function url(value) {try {const u = new URL(value);return u.protocol === 'https:' && ['torahinmotion.org','www.torahinmotion.org','youtu.be','youtube.com','www.youtube.com','vimeo.com','www.vimeo.com','player.vimeo.com'].includes(u.hostname) ? u.href : '';} catch {return '';}}
@@ -121,13 +171,20 @@ function updateControls() {
 function renderFacet(key,prefix) {
   const term = normalize($('#'+prefix+'-search').value);
   const values = state.facets?.[key] ? Object.keys(state.facets[key]) : [...new Set(state.records.flatMap(r => r[key]))];
+  if (key === 'topics') {
+    const paths = state.facets?.topicPaths || (state.facets?.topics ? values : state.records.flatMap(r => r.topicPaths || r.topics));
+    $('#tag-options').innerHTML = browseTopics(new Set(paths), term);
+    return;
+  }
   const matches = values.filter(v => !state[key].has(v) && (!term || spellingMatch(v,term))).sort((a,b) => a.localeCompare(b));
   $('#'+prefix+'-options').innerHTML = matches.length ? matches.map(v => `<button class="facet-option" type="button" data-facet="${key}" data-value="${escapeHtml(v)}">${escapeHtml(v)}</button>`).join('') : '<span class="status">No matches</span>';
 }
 function refreshFacets() {renderFacet('speakers','speaker');renderFacet('topics','tag');}
 function matchesFilters(r) {
   const from = $('#date-from').value, to = $('#date-to').value;
-  return ['speakers','topics','formats'].every(k => !state[k].size || r[k].some(v => state[k].has(v))) &&
+  const topicMatch = !state.topics.size || (r.topicPaths || r.topics).some(path =>
+    [...state.topics].some(selected => path === selected || path.startsWith(selected + topicSeparator)));
+  return topicMatch && ['speakers','formats'].every(k => !state[k].size || r[k].some(v => state[k].has(v))) &&
     (!from || Boolean(r.date && r.date >= from)) && (!to || Boolean(r.date && r.date <= to));
 }
 function localMatches() {
@@ -367,7 +424,7 @@ async function loadOnlineFacets() {
     if (JSON.stringify(config)!==identity) return;
     state.indexSize=hits.length;
     updateConnectionStatus();
-    state.facets = {speakers:{},topics:{}};
+    state.facets = {speakers:{},topics:{},topicPaths: [...new Set(hits.flatMap(r => r.topicPaths || r.topics))]};
     for (const hit of hits) for (const field of ['speakers','topics']) for (const value of hit[field]) {
       state.facets[field][value] = (state.facets[field][value]||0)+1;
     }
@@ -393,15 +450,15 @@ for (const [key,prefix] of [['speakers','speaker'],['topics','tag']]) {
   // Safari may blur the search input on pointer-down before firing click.
   // Preserve focus so the focus-within dropdown stays visible until selection.
   $('#'+prefix+'-options').addEventListener('pointerdown',e => {
-    if (e.target.closest('[data-facet]')) e.preventDefault();
+    if (e.target.closest('[data-facet],summary')) e.preventDefault();
   });
   $('#'+prefix+'-options').addEventListener('click',e => {
     const b=e.target.closest('[data-facet]');if(!b)return;
     state[key].add(b.dataset.value);$('#'+prefix+'-search').value='';renderFacet(key,prefix);changed();$('#'+prefix+'-search').focus();
   });
   $('#'+prefix+'-selected').addEventListener('click',e => {const b=e.target.closest('[data-remove]');if(!b)return;state[key].delete(b.dataset.value);renderFacet(key,prefix);changed();$('#'+prefix+'-search').focus();});
-  $('#'+prefix+'-search').addEventListener('keydown',e => {if(e.key==='Escape'){$('#'+prefix+'-search').blur();}if(e.key==='ArrowDown'){e.preventDefault();$('#'+prefix+'-options button')?.focus();}});
-  $('#'+prefix+'-options').addEventListener('keydown',e => {const buttons=[...$('#'+prefix+'-options').querySelectorAll('button')],i=buttons.indexOf(document.activeElement);if(e.key==='ArrowDown'){e.preventDefault();buttons[(i+1)%buttons.length]?.focus();}if(e.key==='ArrowUp'){e.preventDefault();buttons[(i-1+buttons.length)%buttons.length]?.focus();}if(e.key==='Escape')$('#'+prefix+'-search').focus();});
+  $('#'+prefix+'-search').addEventListener('keydown',e => {if(e.key==='Escape'){$('#'+prefix+'-search').blur();}if(e.key==='ArrowDown'){e.preventDefault();$('#'+prefix+'-options :is(summary,button)')?.focus();}});
+  $('#'+prefix+'-options').addEventListener('keydown',e => {const buttons=[...$('#'+prefix+'-options').querySelectorAll('summary,button')].filter(el => el.checkVisibility ? el.checkVisibility() : el.offsetHeight > 0),i=buttons.indexOf(document.activeElement);if(e.key==='ArrowDown'){e.preventDefault();buttons[(i+1)%buttons.length]?.focus();}if(e.key==='ArrowUp'){e.preventDefault();buttons[(i-1+buttons.length)%buttons.length]?.focus();}if(e.key==='Escape')$('#'+prefix+'-search').focus();});
 }
 $('#format-options').addEventListener('click',e => {const b=e.target.closest('[data-format]');if(!b)return;state.formats.has(b.dataset.format)?state.formats.delete(b.dataset.format):state.formats.add(b.dataset.format);changed();});
 for(const side of ['from','to']) {

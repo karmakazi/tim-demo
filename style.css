@@ -145,3 +145,8 @@ mark { background: #fff0b8; }
 .format-action, .format-action.download-action { min-height: 44px; justify-content: flex-start; padding: 6px 10px; border: 0; background: transparent; color: var(--ink); font-weight: 500; text-decoration: underline; }
 .format-action:hover, .format-action:focus-visible, .format-action.download-action:hover, .format-action.download-action:focus-visible { background: #faf4ef; color: var(--ink); transform: none; }
 @media(max-width:760px) { .format-actions { flex-direction: row; flex-wrap: wrap; margin-top: 10px; } }
+
+#tag-options { max-height: min(350px, 45vh); min-width: min(320px, 100%); }
+#tag-options details > div { padding-left: 10px; border-left: 1px solid var(--line); }
+#tag-options summary { padding: 10px 6px; cursor: pointer; font-size: 14px; font-weight: 600; }
+#tag-options .facet-option { overflow-wrap: anywhere; }
