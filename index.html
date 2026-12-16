@@ -7,16 +7,11 @@
     <title>Torah in Motion | Library search</title>
     <link rel="stylesheet" href="https://use.typekit.net/cjc5mtm.css" />
     <link rel="stylesheet" href="https://torahinmotion.org/themes/vwm_base/fonts/abriltext/stylesheet.css" />
-    <link rel="stylesheet" href="style.css?v=10" />
+    <link rel="stylesheet" href="style.css?v=14" />
     <script src="config.js"></script><script src="transliterations.js?v=11"></script><script src="topic-tree.js"></script><script src="app.js?v=12" defer></script>
-  </head>
+  <link rel="stylesheet" href="navigation.css?v=14"/><script src="navigation.js?v=14" defer></script></head>
   <body>
-    <header class="site-header">
-      <div class="shell header-inner">
-        <a class="brand" href="./" aria-label="Torah in Motion library search home"><strong>Torah in Motion</strong></a>
-
-      <button id="connect" class="text-button" type="button">Algolia settings</button></div>
-    </header>
+    <header class="header"><div class="bar"><a aria-label="Torah in Motion home" class="logo" href="https://torahinmotion.org/">Torah in Motion</a><button aria-controls="mainnav" aria-expanded="false" class="mobile-toggle">☰ Menu</button><nav aria-label="Main navigation" id="mainnav"><a class="nav-direct" href="https://torahinmotion.org/classes">Class Recordings</a><details class="navitem"><summary>Programs</summary><div class="dropdown"><a href="https://torahinmotion.org/programs">Upcoming Programs</a><a href="https://torahinmotion.org/programs/calendar">Event Calendar</a><a href="https://torahinmotion.org/programs/archive">Past Programs</a></div></details><details class="navitem"><summary>Library</summary><div class="dropdown library"><div><p class="eyebrow">By format</p><a href="https://torahinmotion.org/articles">Articles</a><a href="https://torahinmotion.org/podcasts">Podcasts</a></div><div><p class="eyebrow">Browse by</p><a href="https://torahinmotion.org/topics">Topic</a><a href="https://torahinmotion.org/speakers">Speaker</a></div><a class="all" href="./">Search the library</a></div></details><details class="navitem"><summary>Travel</summary><div class="dropdown"><a href="https://torahinmotion.org/travel">Upcoming Tours</a><a href="https://torahinmotion.org/travel">Destinations &amp; Past Tours</a></div></details><details class="navitem"><summary>About</summary><div class="dropdown"><a href="https://torahinmotion.org/about">About Torah in Motion</a><a href="https://torahinmotion.org/about">Our Team</a><a href="https://torahinmotion.org/contact">Contact Us</a><a href="https://torahinmotion.org/civicrm/profile/create?gid=24&amp;reset=1">Join Our Mailing List</a></div></details><div class="utilities"><a class="search-library-link" href="./">Search Library</a><a href="https://torahinmotion.org/user/login">Log in</a><a class="button" href="https://torahinmotion.org/donation-page">Donate</a></div></nav></div></header>
 
     <main>
       <section class="hero">
@@ -109,7 +104,7 @@
         </section>
       </div>
     </main>
-    <footer class="site-footer"><div class="shell">A sample search experience for Torah in Motion.</div></footer>
+    <footer class="site-footer"><div class="shell">A sample search experience for Torah in Motion. <button id="connect" class="text-button" type="button">Algolia settings</button></div></footer>
 <dialog id="settings"><form id="configform"><button type="button" id="close" class="close" aria-label="Close">×</button><h2>Connect your search</h2><p>Use an Algolia search-only key restricted to your demo index. Never enter an Admin API key.</p><label>Application ID<input name="appId" required pattern="[a-zA-Z0-9]+"></label><label>Search-only API key<input name="apiKey" required autocomplete="off"></label><label>Index name<input name="indexName" value="torah-demo-records" required></label><p class="fine">Saved only in this browser. Your key is sent to Algolia to run searches.</p><button class="primary">Connect and search</button><button type="button" id="disconnect">Use sample library</button></form></dialog>
   </body>
 </html>
